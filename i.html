@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Golden Fx Chart</title>
+
+<style>
+body {
+    margin: 0;
+    background: #0a0f1c;
+    color: white;
+    font-family: Arial;
+    overflow: hidden;
+}
+
+/* TOP BAR */
+.topbar {
+    position: fixed;
+    top: 0;
+    width: 100%;
+    height: 50px;
+    background: #020617;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 20px;
+    z-index: 10;
+}
+
+.controls button {
+    margin: 0 5px;
+    padding: 5px 10px;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+}
+
+.active {
+    background: #00ffae;
+}
+
+/* CANVAS */
+canvas {
+    position: absolute;
+    top: 50px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="topbar">
+    <h3 id="pairLabel">EUR/USD</h3>
+
+    <div class="controls">
+        <select id="pair" onchange="changePair()">
+            <option>EUR/USD</option>
+            <option>USD/JPY</option>
+            <option>GBP/USD</option>
+            <option>EUR/JPY</option>
+            <option>AUD/USD</option>
+            <option>USD/CAD</option>
+           <option>BTC/USD</option>
+        </select>
+
+        <input id="amount" type="number" placeholder="Amount" style="width:80px;">
+
+        <button onclick="trade('BUY')" style="background:green;color:white;">Buy</button>
+        <button onclick="trade('SELL')" style="background:rgb(255, 0, 0);color:white;">Sell</button>
+
+        <button onclick="setTF(1)">1m</button>
+        <button onclick="setTF(5)">5m</button>
+        <button onclick="setTF(15)">15m</button>
+    </div>
+</div>
+
+<canvas id="chart"></canvas>
+
+<div id="history" style="
+position:absolute;
+right:0;
+top:50px;
+width:220px;
+height:100%;
+background:#01030a;
+overflow:auto;
+padding:10px;
+font-size:12px;
+">
+<h4>Trades</h4>
+</div>
+
+
+<script>
+const canvas = document.getElementById("chart");
+const ctx = canvas.getContext("2d");
+
+function resize() {
+    canvas.width = window.innerWidth - 220;
+    canvas.height = window.innerHeight - 50;
+}
+window.addEventListener("resize", resize);
+resize();
+
+let candles = [];
+let price = 1.1000;
+let zoom = 1;
+let timeframe = 1;
+let currentPair = "EUR/USD";
+
+// CHANGE PAIR
+function changePair(){
+    currentPair = document.getElementById("pair").value;
+    document.getElementById("pairLabel").innerText = currentPair;
+
+    // reset chart for new pair
+    candles = [];
+    price = Math.random() * 2 + 1;
+}
+
+// GENERATE DATA (SIMULATED MARKET)
+setInterval(() => {
+    let open = price;
+    let move = (Math.random() - 0.5) * 0.003 * timeframe;
+    let close = open + move;
+
+    let high = Math.max(open, close) + Math.random() * 0.002;
+    let low = Math.min(open, close) - Math.random() * 0.002;
+
+    price = close;
+
+    candles.push({open, close, high, low});
+    if (candles.length > 200) candles.shift();
+
+    draw();
+}, 1500);
+
+// DRAW
+function draw() {
+    ctx.clearRect(0,0,canvas.width,canvas.height);
+
+    if(candles.length < 2) return;
+
+    let max = Math.max(...candles.map(c=>c.high));
+    let min = Math.min(...candles.map(c=>c.low));
+
+    let chartHeight = canvas.height - 40;
+    let scale = chartHeight / (max - min);
+
+    // GRID
+    ctx.strokeStyle = "#222";
+    for(let i=0;i<10;i++){
+        let y = i * (canvas.height/10);
+        ctx.beginPath();
+        ctx.moveTo(0,y);
+        ctx.lineTo(canvas.width,y);
+        ctx.stroke();
+    }
+
+    // CANDLES
+    candles.forEach((c,i)=>{
+        let width = 6 * zoom;
+        let gap = 4 * zoom;
+
+        let x = i*(width+gap) + 50;
+
+        let yOpen = chartHeight - (c.open - min)*scale;
+        let yClose = chartHeight - (c.close - min)*scale;
+        let yHigh = chartHeight - (c.high - min)*scale;
+        let yLow = chartHeight - (c.low - min)*scale;
+
+        ctx.beginPath();
+        ctx.moveTo(x+width/2,yHigh);
+        ctx.lineTo(x+width/2,yLow);
+        ctx.strokeStyle="#aaa";
+        ctx.stroke();
+
+        ctx.fillStyle = c.close > c.open ? "#00ffae" : "#ff4d4d";
+
+        let h = Math.abs(yOpen-yClose);
+        if(h<2) h=2;
+
+        ctx.fillRect(x, Math.min(yOpen,yClose), width, h);
+    });
+
+    ctx.fillStyle = "white";
+    ctx.fillText(max.toFixed(4), canvas.width-60, 10);
+    ctx.fillText(min.toFixed(4), canvas.width-60, canvas.height-10);
+}
+
+// ZOOM
+canvas.addEventListener("wheel",(e)=>{
+    zoom += e.deltaY > 0 ? -0.1 : 0.1;
+    if(zoom<0.5) zoom=0.5;
+    if(zoom>3) zoom=3;
+});
+
+// TIMEFRAME
+function setTF(tf){
+    timeframe = tf;
+}
+
+// CROSSHAIR
+canvas.addEventListener("mousemove",(e)=>{
+    draw();
+
+    let x = e.clientX;
+    let y = e.clientY-50;
+
+    ctx.strokeStyle="#555";
+
+    ctx.beginPath();
+    ctx.moveTo(x,0);
+    ctx.lineTo(x,canvas.height);
+    ctx.stroke();
+
+    ctx.beginPath();
+    ctx.moveTo(0,y);
+    ctx.lineTo(canvas.width,y);
+    ctx.stroke();
+});
+
+// TRADE SYSTEM 
+function trade(type){
+    let amount = parseFloat(document.getElementById("amount").value);
+
+    if(!amount || amount <= 0){
+        alert("Enter amount");
+        return;
+    }
+
+    let entry = price;
+
+    setTimeout(()=>{
+        let exit = entry + (Math.random()-0.5)*0.002;
+
+        let profit = (exit - entry) * amount * (type === "BUY" ? 1 : -1);
+
+        let div = document.createElement("div");
+
+        div.innerText = `${type} ${currentPair} @${entry.toFixed(4)} → ${exit.toFixed(4)} = ${profit.toFixed(2)}`;
+
+        document.getElementById("history").prepend(div);
+
+    },3000);
+}
+</script>
+
+</body>
+</html>

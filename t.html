@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Golden Fx</title>
+
+<style>
+body {
+    margin: 0;
+    font-family: Arial;
+    background: #0f172a;
+    color: white;
+}
+
+.container {
+    max-width: 400px;
+    margin: 20px auto;
+    background: #1e293b;
+    padding: 20px;
+    border-radius: 15px;
+}
+
+h1 {
+    text-align: center;
+    color: #00ffae;
+}
+
+input, select {
+    width: 100%;
+    padding: 10px;
+    margin: 5px 0;
+    border-radius: 8px;
+    border: none;
+}
+
+button {
+    width: 100%;
+    padding: 10px;
+    background: #00ffae;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    margin-top: 5px;
+}
+
+button.sell {
+    background: #ff4d4d;
+}
+
+.balance {
+    font-size: 22px;
+    margin: 10px 0;
+    color: #00ffae;
+    text-align: center;
+}
+
+.price {
+    text-align: center;
+    margin: 10px 0;
+}
+
+.trade-history {
+    margin-top: 15px;
+    font-size: 14px;
+}
+
+.trade-history div {
+    border-bottom: 1px solid #333;
+    padding: 5px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<h1>GOLDEN FX +</h1>
+
+<!-- AUTH -->
+<div id="auth">
+    <h3>Register</h3>
+    <input id="name" placeholder="Full Name">
+    <input id="contact" placeholder="Email or Phone">
+    <input id="password" type="password" placeholder="Password">
+    <button onclick="register()">Sign Up</button>
+
+    <h3>Login</h3>
+    <input id="loginContact" placeholder="Email or Phone">
+    <input id="loginPassword" type="password" placeholder="Password">
+    <button onclick="login()">Login</button>
+</div>
+
+<!-- DASHBOARD -->
+<div id="app" style="display:none">
+
+    <div class="balance">Balance: $<span id="balance">10000</span></div>
+
+    <div class="price">
+        EUR/USD: <span id="price">1.1000</span>
+    </div>
+
+    <input id="amount" type="number" placeholder="Trade Amount ($)">
+
+    <button onclick="buy()">Buy</button>
+    <button class="sell" onclick="sell()">Sell</button>
+
+    <div class="trade-history" id="history"></div>
+
+    <button onclick="logout()">Logout</button>
+</div>
+
+<p id="msg"></p>
+
+</div>
+
+<script>
+let currentUser = null;
+let price = 1.1000;
+
+// simulate live price
+setInterval(() => {
+    price += (Math.random() - 0.5) * 0.01;
+    document.getElementById("price").innerText = price.toFixed(4);
+}, 2000);
+
+function register() {
+    let name = nameInput();
+    let contact = contactInput();
+    let password = passwordInput();
+
+    if (!name || !contact || !password) return msg("Fill all fields");
+
+    let user = {
+        name,
+        contact,
+        password,
+        balance: 10000,
+        history: []
+    };
+
+    localStorage.setItem(contact, JSON.stringify(user));
+    msg("Account created 🚀");
+}
+
+function login() {
+    let contact = document.getElementById("loginContact").value;
+    let password = document.getElementById("loginPassword").value;
+
+    let data = localStorage.getItem(contact);
+    if (!data) return msg("User not found");
+
+    let user = JSON.parse(data);
+
+    if (user.password !== password) return msg("Wrong password");
+
+    currentUser = user;
+    document.getElementById("auth").style.display = "none";
+    document.getElementById("app").style.display = "block";
+
+    updateUI();
+}
+
+function buy() {
+    trade("BUY");
+}
+
+function sell() {
+    trade("SELL");
+}
+
+function trade(type) {
+    let amount = parseFloat(document.getElementById("amount").value);
+    if (!amount || amount <= 0) return msg("Enter valid amount");
+
+    if (currentUser.balance < amount) return msg("Insufficient balance");
+
+    let profit = (Math.random() - 0.4) * amount;
+
+    currentUser.balance += profit;
+
+    let record = `${type} $${amount} → ${profit >= 0 ? "+" : ""}${profit.toFixed(2)}`;
+    currentUser.history.unshift(record);
+
+    saveUser();
+    updateUI();
+}
+
+function updateUI() {
+    document.getElementById("balance").innerText = currentUser.balance.toFixed(2);
+
+    let historyDiv = document.getElementById("history");
+    historyDiv.innerHTML = "";
+
+    currentUser.history.slice(0,5).forEach(h => {
+        let div = document.createElement("div");
+        div.innerText = h;
+        historyDiv.appendChild(div);
+    });
+}
+
+function saveUser() {
+    localStorage.setItem(currentUser.contact, JSON.stringify(currentUser));
+}
+
+function logout() {
+    location.reload();
+}
+
+function msg(text) {
+    document.getElementById("msg").innerText = text;
+}
+
+function nameInput() {
+    return document.getElementById("name").value;
+}
+function contactInput() {
+    return document.getElementById("contact").value;
+}
+function passwordInput() {
+    return document.getElementById("password").value;
+}
+</script>
+
+</body>
+</html>

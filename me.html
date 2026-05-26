@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Modern Auth UI</title>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: 'Segoe UI', sans-serif;
+}
+
+body {
+    height: 100vh;
+    background: linear-gradient(135deg, #4facfe, #00f2fe);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+S
+.container {
+    width: 350px;
+    background: white;
+    border-radius: 15px;
+    padding: 25px;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+}
+
+h2 {
+    text-align: center;
+    margin-bottom: 15px;
+}
+
+.toggle {
+    display: flex;
+    justify-content: space-around;
+    margin-bottom: 20px;
+}
+
+.toggle button {
+    border: none;
+    background: none;
+    font-weight: bold;
+    cursor: pointer;
+    padding: 5px;
+}
+
+.active {
+    border-bottom: 2px solid #4facfe;
+}
+
+.form {
+    display: none;
+}
+
+.form.active {
+    display: block;
+}
+
+input {
+    width: 100%;
+    padding: 10px;
+    margin: 8px 0;
+    border-radius: 8px;
+    border: 1px solid #ccc;
+}
+
+button.submit {
+    width: 100%;
+    padding: 10px;
+    border: none;
+    background: #4facfe;
+    color: white;
+    border-radius: 8px;
+    cursor: pointer;
+    margin-top: 10px;
+}
+
+button.submit:hover {
+    background: #007bff;
+}
+
+#message {
+    text-align: center;
+    margin-top: 10px;
+    font-weight: bold;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+    <h2>Welcome</h2>
+
+    <div class="toggle">
+        <button id="loginBtn" class="active" onclick="showLogin()">Login</button>
+        <button id="signupBtn" onclick="showSignup()">Sign Up</button>
+    </div>
+
+    <!-- SIGN UP -->
+    <div id="signup" class="form">
+        <input type="text" id="name" placeholder="Full Name">
+        <input type="date" id="dob">
+        <input type="text" id="contact" placeholder="Email or Phone">
+        <input type="password" id="password" placeholder="Password">
+        <button class="submit" onclick="register()">Create Account</button>
+    </div>
+
+    <!-- LOGIN -->
+    <div id="login" class="form active">
+        <input type="text" id="loginContact" placeholder="Email or Phone">
+        <input type="password" id="loginPassword" placeholder="Password">
+        <button class="submit" onclick="login()">Login</button>
+    </div>
+
+    <p id="message"></p>
+</div>
+
+<script>
+function showLogin() {
+    document.getElementById("login").classList.add("active");
+    document.getElementById("signup").classList.remove("active");
+    document.getElementById("loginBtn").classList.add("active");
+    document.getElementById("signupBtn").classList.remove("active");
+}
+
+function showSignup() {
+    document.getElementById("signup").classList.add("active");
+    document.getElementById("login").classList.remove("active");
+    document.getElementById("signupBtn").classList.add("active");
+    document.getElementById("loginBtn").classList.remove("active");
+}
+
+function register() {
+    let name = document.getElementById("name").value;
+    let dob = document.getElementById("dob").value;
+    let contact = document.getElementById("contact").value;
+    let password = document.getElementById("password").value;
+
+    if (!name || !dob || !contact || !password) {
+        document.getElementById("message").innerText = "Fill all fields!";
+        return;
+    }
+
+    let user = { name, dob, contact, password };
+    localStorage.setItem(contact, JSON.stringify(user));
+
+    document.getElementById("message").innerText = "Account created 🎉";
+}
+
+function login() {
+    let contact = document.getElementById("loginContact").value;
+    let password = document.getElementById("loginPassword").value;
+
+    let data = localStorage.getItem(contact);
+
+    if (!data) {
+        document.getElementById("message").innerText = "User not found!";
+        return;
+    }
+
+    let user = JSON.parse(data);
+
+    if (user.password === password) {
+        document.getElementById("message").innerText =
+            "Welcome back, " + user.name + " 😎";
+    } else {
+        document.getElementById("message").innerText = "Wrong password!";
+    }
+}
+</script>
+
+</body>
+</html>

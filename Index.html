@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Golden Fx </title>
+
+<style>
+html {
+    scroll-behavior: smooth;
+}
+
+body {
+    margin: 0;
+    font-family: Arial;
+    background: #0f172a;
+    color: white;
+}
+
+/* NAVBAR */
+nav {
+    position: sticky;
+    top: 0;
+    display: flex;
+    justify-content: space-between;
+    padding: 15px 30px;
+    background: #020617;
+    z-index: 1000;
+}
+
+nav h2 {
+    color: #00ffae;
+}
+
+nav ul {
+    display: flex;
+    gap: 20px;
+    list-style: none;
+}
+
+nav ul li a {
+    text-decoration: none;
+    color: white;
+    transition: 0.3s;
+}
+
+nav ul li a:hover {
+    color: #00ffae;
+}
+
+/* HERO */
+.hero {
+    text-align: center;
+    padding: 100px 20px;
+}
+
+.hero h1 {
+    font-size: 45px;
+}
+
+.hero p {
+    color: #ccc;
+}
+
+.hero a button {
+    margin-top: 15px;
+    padding: 12px 25px;
+    background: #00ffae;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+}
+
+/* SECTIONS */
+section {
+    padding: 60px 20px;
+}
+
+/* MARKET */
+.market-box {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+}
+
+.card {
+    background: #1e293b;
+    margin: 10px;
+    padding: 20px;
+    border-radius: 12px;
+    width: 180px;
+    text-align: center;
+    transition: 0.3s;
+}
+
+.card:hover {
+    transform: scale(1.05);
+}
+
+/* CHART */
+.chart {
+    text-align: center;
+}
+
+canvas {
+    background: #020617;
+    border-radius: 10px;
+}
+
+/* ABOUT */
+.about p {
+    max-width: 600px;
+    margin: auto;
+    color: #ccc;
+}
+
+/* CONTACT */
+.contact input, .contact textarea {
+    width: 80%;
+    padding: 10px;
+    margin: 5px;
+    border-radius: 8px;
+    border: none;
+}
+
+.contact button {
+    padding: 10px 20px;
+    background: #00ffae;
+    border: none;
+    border-radius: 8px;
+}
+
+/* FOOTER */
+footer {
+    text-align: center;
+    padding: 20px;
+    background: #020617;
+    margin-top: 30px;
+}
+</style>
+</head>
+
+<body>
+
+<!-- NAVBAR -->
+<nav>
+    <h2>GOLDEN FX </h2>
+    <ul>
+         <li><a href="#">Home </a></li>
+        <li><a href="y.html">Market</a></li>
+        <li><a href="i.html">chart</a></li>
+        <li><a href="h.html"> About</a></li>
+        <li><a href="#contact">Contact</a></li>
+        <li><a href="t.html">Login</a></li>
+    </ul>
+</nav>
+
+<!-- HERO -->
+<section id="home" class="hero">
+    <h1>Trade Smart. Trade Forex 📈</h1>
+    <p>Experience a powerful trading platform built for modern traders.</p>
+    <a href="t.html"><button>Start Trading</button></a>
+</section>
+
+<!-- MARKET -->
+<section id="market">
+    <h2 style="text-align:center;">Live Market</h2>
+    <div class="market-box">
+        <div class="card">
+            <h3>EUR/USD</h3>
+            <p id="eur">1.1000</p>
+        </div>
+        <div class="card">
+            <h3>GBP/USD</h3>
+            <p id="gbp">1.2500</p>
+        </div>
+        <div class="card">
+            <h3>USD/JPY</h3>
+            <p id="jpy">110.00</p>
+        </div>
+    </div>
+</section>
+
+<!-- CHART -->
+<section id="chart" class="chart">
+    <h2>Market Chart</h2>
+    <canvas id="chartCanvas" width="350" height="150"></canvas>
+</section>
+
+<!-- ABOUT -->
+<section id="about" class="about">
+    <h2 style="text-align:center;">About Us</h2>
+    <p>
+        Golden Forex  is designed to simulate and teach trading with a clean,
+        modern interface. Our goal is to help users understand forex markets
+        in a simple and powerful way.
+    </p>
+</section>
+
+<!-- CONTACT -->
+<section id="contact" class="contact">
+    <h2 style="text-align:center;">Contact Us</h2>
+    <div style="text-align:center;">
+        <input placeholder="Your Name"><br>
+        <input placeholder="Your Email"><br>
+        <textarea placeholder="Message"></textarea><br>
+        <button>Send</button>
+    </div>
+</section>
+
+<footer>
+    © 2026 Golden Fx. All rights reserved.
+</footer>
+
+<script>
+// MARKET SIMULATION
+setInterval(() => {
+    document.getElementById("eur").innerText =
+        (1.10 + (Math.random()-0.5)*0.01).toFixed(4);
+
+    document.getElementById("gbp").innerText =
+        (1.25 + (Math.random()-0.5)*0.01).toFixed(4);
+
+    document.getElementById("jpy").innerText =
+        (110 + (Math.random()-0.5)*0.5).toFixed(2);
+}, 2000);
+
+// CHART
+let canvas = document.getElementById("chartCanvas");
+let ctx = canvas.getContext("2d");
+let data = [];
+
+setInterval(() => {
+    let price = 1.10 + (Math.random()-0.5)*0.02;
+    data.push(price);
+    if (data.length > 30) data.shift();
+
+    ctx.clearRect(0,0,350,150);
+    ctx.beginPath();
+
+    data.forEach((p,i)=>{
+        let x = i*10;
+        let y = 150 - p*80;
+        if(i===0) ctx.moveTo(x,y);
+        else ctx.lineTo(x,y);
+    });
+
+    ctx.strokeStyle = "#00ffae";
+    ctx.stroke();
+}, 1500);
+
+</script>
+
+</body>
+</html>

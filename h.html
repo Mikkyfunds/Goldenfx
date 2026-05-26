@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>About - Golden Fx</title>
+
+<style>
+body {
+    margin: 0;
+    font-family: Arial;
+    color: white;
+    background: linear-gradient(-45deg, #0f172a, #020617, #1e293b, #000);
+    background-size: 400% 400%;
+    animation: bgMove 10s infinite alternate;
+}
+
+/* BACKGROUND ANIMATION */
+@keyframes bgMove {
+    0% {background-position: left;}
+    100% {background-position: right;}
+}
+
+/* NAV */
+nav {
+    display: flex;
+    justify-content: space-between;
+    padding: 20px 30px;
+}
+
+nav a {
+    color: white;
+    text-decoration: none;
+    margin: 0 10px;
+}
+
+nav a:hover {
+    color: #00ffae;
+}
+
+/* CONTAINER */
+.container {
+    max-width: 900px;
+    margin: auto;
+    text-align: center;
+    padding: 40px 20px;
+}
+
+/* TEXT */
+h1 {
+    font-size: 40px;
+    color: #00ffb3;
+    opacity: 0;
+    transform: translateY(20px);
+    animation: fadeIn 1s forwards;
+}
+
+p {
+    color: #ccc;
+    line-height: 1.7;
+    margin-top: 15px;
+    opacity: 0;
+    transform: translateY(20px);
+    animation: fadeIn 1.5s forwards;
+}
+
+.highlight {
+    color: #00ffae;
+    font-weight: bold;
+}
+
+/* ANIMATION */
+@keyframes fadeIn {
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* TEAM */
+.team {
+    margin-top: 40px;
+}
+
+.team-box {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+}
+
+.member {
+    background: #1e293b;
+    margin: 10px;
+    padding: 15px;
+    border-radius: 10px;
+    width: 150px;
+    transition: 0.3s;
+}
+
+.member:hover {
+    transform: scale(1.05);
+}
+
+/* TESTIMONIALS */
+.testimonials {
+    margin-top: 40px;
+}
+
+.test-box {
+    background: #1e293b;
+    padding: 15px;
+    margin: 10px;
+    border-radius: 10px;
+}
+
+/* BUTTON */
+button {
+    margin-top: 30px;
+    padding: 12px 25px;
+    background: #00ffae;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+}
+</style>
+</head>
+
+<body>
+
+<!-- NAV -->
+<nav>
+    <h2>Golden Fx</h2>
+    <div>
+        <a href="index.html">Home</a>
+        <a href="t.html">Login</a>
+    </div>
+</nav>
+
+<div class="container">
+
+<h1>About Golden Fx</h1>
+
+<p>
+Welcome to <span class="highlight">Golden Fx </span>, a next-generation trading platform
+designed to bring the forex market closer to everyone.
+</p>
+
+<p>
+We provide a <span class="highlight">realistic and interactive trading experience</span>
+that helps users understand how the market works, practice strategies, and grow their confidence.
+</p>
+
+<p>
+Our mission is to make forex trading <span class="highlight">simple, accessible, and powerful</span>
+for anyone willing to learn and explore financial opportunities.
+</p>
+
+<p>
+At Golden fx , we combine <span class="highlight">technology, design, and innovation</span>
+to deliver a smooth and professional trading environment.
+</p>
+
+
+<button onclick="goTrade()">Start Trading 🚀</button>
+
+
+<!-- TEAM -->
+<div class="team">
+<h2>Our Team</h2>
+
+<div class="team-box">
+    <div class="member">CEO<br><small>Founder</small></div>
+    <div class="member">Developer<br><small>Frontend</small></div>
+    <div class="member">Analyst<br><small>Market Expert</small></div>
+</div>
+</div>
+
+<!-- TESTIMONIALS -->
+<div class="testimonials">
+<h2>What Users Say</h2>
+
+<div class="test-box">⭐ “This platform helped me understand forex easily!”</div>
+<div class="test-box">⭐ “Clean design and very realistic trading experience.”</div>
+<div class="test-box">⭐ “Best forex learning app I’ve used.”</div>
+
+</div>
+
+</div>
+
+<script>
+function goTrade() {
+    window.location.href = "t.html";
+}
+</script>
+
+</body>
+</html>
